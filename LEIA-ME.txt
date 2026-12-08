@@ -1,0 +1,83 @@
+BOT DO PONTO
+Desenvolvido por Raphaella Cangane
+
+O QUE ELE FAZ (todo dia útil às 17:30)
+1. Confere os critérios do config.ini (seção [criterios]). Se algum valor estiver apagado ou inválido,
+   para antes de entrar em qualquer sistema e mostra quais linhas corrigir.
+2. Entra no e-Servidor e baixa o espelho (Apuração Colaborador) e o Banco de Horas Analítico.
+3. Confere, 10 dias depois de cada protocolo, se o RH lançou o que foi pedido. Se não lançou ou lançou
+   errado, movimenta o MESMO protocolo no 1Doc cobrando a correção.
+4. Analisa as ocorrências até ontem e abre os protocolos em Protocolos Servidores:
+   - só uma batida no dia ............................... Justificativa (modelo 5)
+   - atraso ou saída antecipada acima da tolerância e
+     tempo a mais ACIMA do limite de hora extra ........... dois protocolos de Banco de Horas:
+       1º inclusão de todo o tempo a mais (modelo 6)
+       2º desconto de todo o atraso ou saída antecipada (modelo 4)
+       Se o saldo atual não cobrir o desconto, pergunta na tela:
+         a) pedir o desconto mesmo assim
+         b) descontar o saldo e pedir compensação posterior do resto (modelo 7)
+         c) não pedir agora e perguntar de novo na próxima execução
+         Sem resposta até o prazo: opção c.
+   - atraso ou saída antecipada, com tempo a mais ATÉ o
+     limite e jornada completada no mesmo dia ............. Justificativa (modelo 3)
+   - atraso ou saída antecipada sem completar a jornada,
+     com tempo a mais até o limite ......................... Banco de Horas, desconto da diferença (modelo 4)
+   - dia sem atraso, com tempo a mais acima do limite .... Banco de Horas, crédito (modelo 6)
+   - falta no dia útil anterior, com art. 70 disponível . pergunta na tela:
+       Sim, ou sem resposta e sem alerta de feriado ....... Art 70 (modelo 1)
+       Não, ou sem resposta e com alerta de feriado ....... Banco de Horas, desconto (modelo 2)
+   - falta mais antiga ou art. 70 esgotado .............. Banco de Horas, desconto (modelo 2)
+   - saldo insuficiente (demais casos) .................. desconta o saldo e pede compensação posterior (modelo 7)
+   Dia já analisado nunca é refeito, mesmo que a regra ou os critérios mudem depois.
+5. Registra tudo na planilha do ano (pasta Justificativas) e mostra um resumo na tela.
+6. Ao terminar, sempre desloga do 1Doc (botão Sair) e apaga a sessão do 1Doc do navegador do bot.
+
+INSTALAÇÃO
+1. Instale o Python 3.11 ou mais novo (python.org), marcando "Add Python to PATH".
+2. Coloque esta pasta num local fixo, por exemplo C:\BotPonto.
+3. Dê dois cliques em instalar.bat. Ele cria o config.ini a partir do config.exemplo.ini (se ainda não
+   existir), instala as bibliotecas e o navegador do bot, abre a janela de usuário e senha (ficam no
+   Gerenciador de Credenciais do Windows) e agenda a tarefa "Bot do Ponto".
+
+PRIMEIROS DIAS: MODO SIMULAÇÃO
+O config.exemplo.ini vem com "modo = simulacao". Nesse modo o bot faz tudo, preenche o formulário do 1Doc,
+tira um print (pasta logs) e NÃO protocola. A planilha vai para Justificativas\Simulacao.
+Para acompanhar o navegador, deixe "mostrar_navegador = sim".
+Conferidos os prints e a planilha, troque para "modo = real".
+
+CONFIG.INI
+[geral]
+- processar_a_partir_de: o bot ignora ocorrências antes desta data (para não repetir o que já foi
+  justificado à mão).
+[art70]
+- datas_ja_usadas: datas do ano em que o art. 70 já foi usado e que não aparecem no espelho atual.
+- prazo_resposta: horário limite para responder as perguntas do bot.
+[criterios]  (já vêm preenchidos com os valores usados até dez/2026)
+- tolerancia_minutos = 10 ........... tolerância em cada entrada e saída
+- limite_hora_extra_minutos = 20 .... a hora extra precisa passar deste limite
+- peso_dia_util = 1,5 ............... peso da hora extra em dia útil
+- peso_dia_nao_util = 2,0 ........... sábado, domingo, feriado e ponto facultativo
+- peso_hora_noturna = 2,0 ........... hora extra dentro do horário noturno
+- inicio_hora_noturna = 22:00 e fim_hora_noturna = 05:00
+Os pesos servem para conferir se o RH lançou o crédito certo. Mudar um critério vale só para os dias
+ainda não analisados. Se a seção [criterios] não existir, o bot a cria com os valores padrão.
+
+ARQUIVOS
+- executar_agora.bat ......... roda o bot na hora
+- trocar_senha.bat ........... atualiza usuário e senha
+- testar_login.bat ........... testa o login automático no 1Doc com o navegador visível
+- desinstalar_agendamento.bat  remove o agendamento
+- Espelhos\ .................. PDFs baixados
+- Justificativas\ ............ planilha do ano (Justificativas_AAAA.xlsx)
+- Justificativas\antigas\ .... planilhas antigas por período (16 a 15), já juntadas na do ano
+- logs\ ...................... registro de cada execução e prints de erro
+- docs\ ...................... documentação (histórias, testes de aceitação, releases, glossário)
+
+TESTE SEM NAVEGADOR
+python bot_ponto.py --teste Espelhos\ESPELHO.pdf Espelhos\BANCO.pdf --hoje 28/10/2026
+
+TESTES AUTOMÁTICOS DAS REGRAS
+python -m unittest discover -s tests
+
+BASE LEGAL USADA
+LC 56/2004 (Estatuto), arts. 65, 69 e 70; Decreto 10.317/2022 (IN 01/2022), arts. 9º, 10, 11, 15, 18 e 19.
