@@ -1,0 +1,12 @@
+# Dados pessoais e de acesso: nunca vão para o repositório
+config.ini
+perfil_navegador/
+Espelhos/
+Justificativas/
+logs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
